@@ -1,39 +1,35 @@
-const canvas = document.getElementById('gameCanvas');
+import { InputHandler } from './input.js';
+import { BunkerMap } from './map.js';
+import { player } from './player.js';
+
+const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+
+const input = new InputHandler(canvas);
+const map = new BunkerMap();
+const player = new Player(80 , 80);
 
 let lastTime = 0;
 
-function update(deltaTime) {
-
+function update(deltaTime){
+    player.update(deltaTime, input, map);
 }
 
 function render() {
-    ctx.fillstyle = '#0d0f0d';
-    ctx.fillRect(0, 0, canvas.clientWidth, canvas.height);
+    ctx.fillstyle = '#070807';
+    ctx.fillrect(0, 0, canvas.clientWidth, canvas.height);
 
-    ctx.strokeStyle = '#1a1f19';
-    for(let x = 0; x < canvas.clientWidth; x += 40){
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-    }
-    for (let y = 0; y < canvas.height; y += 40){
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.clientWidth, y);
-        ctx.stroke();
-    }
+    map.render(ctx);
 }
 
-function gameloop(timestamp){
-    const deltaTime = (timestamp - lastTime) / 1000;
+function gameloop(timestamp) {
+    const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.1);
     lastTime = timestamp;
 
-    update(delataTime);
+    update(deltaTime);
     render();
 
-    requestAnimationFrame(gameloop);
+    requestAnimmationFrame(gameloop);
 }
 
 requestAnimationFrame(gameloop);
