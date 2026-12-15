@@ -9,7 +9,7 @@ body {
     background-color: #070807;
     color: #8fa889;
     font-family: 'Courier New', Courier, monospace;
-    dispaly: flex;
+    display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
@@ -23,7 +23,7 @@ body {
 }
 
 canvas{
-    diaplay: block;
+    display: block;
     background-color: #111311;
     cursor: crosshair;
 }
