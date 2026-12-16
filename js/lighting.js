@@ -1,4 +1,4 @@
-export class LightningEngine {
+export class LightingEngine {
     constructor(width, height) {
         this.lightCanvas = document.createElement('canvas');
         this.lightCanvas.width = width;
@@ -19,7 +19,7 @@ export class LightningEngine {
             }
         }
         return { 
-            x: startY + cos * maxDist,
+            x: startX + cos * maxDist,
             y : startY + sin * maxDist
         };
     }
@@ -30,17 +30,18 @@ export class LightningEngine {
         const lCtx = this.lCtx;
 
         lCtx.globalCompositeOperation = 'source-over';
-        lCtx.fillStyle = alertMode ? 'rgba (18, 4, 4, 0.96) ': 'rgba(4, 6, 4, 0.97)';
+        lCtx.fillStyle = alertMode ? 'rgba(18, 4, 4, 0.96)': 'rgba(4, 6, 4, 0.97)';
+        lCtx.fillRect(0, 0, w, h);
 
-        lCtx.globalCompositionOperation = 'destination-out';
+        lCtx.globalCompositeOperation = 'destination-out';
 
-        constambientGrad = lCtx.createRadialGradient(
+        const ambientGrad = lCtx.createRadialGradient(
             player.x, player.y, 5,
-            player.x, lpayer.y, 45
+            player.x, player.y, 45
         );
-        ambientGrad.addColorStop(0, 'rgba(0, 0, 0, 0,9)');
-        ambientGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        lCtx.fillStyle = ambeintGrad;
+        ambientGrad.addColorStop(0, 'rgba(0, 0, 0, 0.9)');
+        ambientGrad.addColorStop(1, 'rgba(2, 0, 0, 0)');
+        lCtx.fillStyle = ambientGrad;
         lCtx.beginPath();
         lCtx.arc(player.x, player.y, 45,0,Math.PI * 2);
         lCtx.fill();
@@ -50,16 +51,17 @@ export class LightningEngine {
             const fov = 0.75;
             const rayCount = 120;
             const maxDist = 280 * (0.4 + 0.6 * (player.battery / 100));
-            const startAngle = fov / rayCount;
+            const startAngle = player.angle - fov / 2;
+            const angleStep = fov / rayCount;
 
             const flicker = player.battery< 25 && Math.random() < 0.15 ? 0.4 : 1;
 
-            const beamGrad = lCtx.createRadialGradiant(
+            const beamGrad = lCtx.createRadialGradient(
                 player.x, player.y, 10,
                 player.x, player.y, maxDist
             );
-            beamGrad.addColorStop(0, 'rgba(0,0,,0, ${1 * flicker})');
-            beamGrad.addColorStop(0.7, 'rgba(0, 0, 0, ${0.85 * flicker})');
+            beamGrad.addColorStop(0, `rgba(0,0,0, ${1 * flicker})`);
+            beamGrad.addColorStop(0.7, `rgba(0, 0, 0, ${0.85 * flicker})`);
             beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
             lCtx.fillStyle = beamGrad;
@@ -69,6 +71,7 @@ export class LightningEngine {
             for(let i = 0; i <= rayCount; i++){
                 const rayAngle = startAngle + i * angleStep;
                 const hit = this.castRay(player.x, player.y, rayAngle, maxDist, map);
+                lCtx.lineTo(hit.x, hit.y);
             }
 
             lCtx.closePath();
