@@ -44,5 +44,36 @@ export class LightningEngine {
         lCtx.beginPath();
         lCtx.arc(player.x, player.y, 45,0,Math.PI * 2);
         lCtx.fill();
+
+        if (player.battery > 0) {
+
+            const fov = 0.75;
+            const rayCount = 120;
+            const maxDist = 280 * (0.4 + 0.6 * (player.battery / 100));
+            const startAngle = fov / rayCount;
+
+            const flicker = player.battery< 25 && Math.random() < 0.15 ? 0.4 : 1;
+
+            const beamGrad = lCtx.createRadialGradiant(
+                player.x, player.y, 10,
+                player.x, player.y, maxDist
+            );
+            beamGrad.addColorStop(0, 'rgba(0,0,,0, ${1 * flicker})');
+            beamGrad.addColorStop(0.7, 'rgba(0, 0, 0, ${0.85 * flicker})');
+            beamGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            lCtx.fillStyle = beamGrad;
+            lCtx.beginPath();
+            lCtx.moveTo(player.x, player.y);
+
+            for(let i = 0; i <= rayCount; i++){
+                const rayAngle = startAngle + i * angleStep;
+                const hit = this.castRay(player.x, player.y, rayAngle, maxDist, map);
+            }
+
+            lCtx.closePath();
+            lCtx.fill();
+        }
+        ctx.drawImage(this.lightCanvas, 0, 0);
     }
 }
